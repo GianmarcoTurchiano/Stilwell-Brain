@@ -1,0 +1,53 @@
+from sys import argv
+from typing import Union
+
+import numpy as np
+from numpy.typing import NDArray
+from PIL import Image
+
+from layers.retina import retina_layer
+from layers.v1 import v1_layer
+from layers.v2 import v2_layer
+from layers.v3 import v3_layer
+from layers.it import it_layer
+
+def _list_convert(activations: dict[str, NDArray[np.bool_]]) -> dict[str, list]:
+    for label, ndarray in activations.items():
+        activations[label] = ndarray.tolist()
+
+    return activations
+
+def preprocess_image(image: Image):
+    background = Image.new("RGBA", image.size, "white")
+    image = Image.alpha_composite(background, image)
+    image = image.convert("L")
+
+    return image
+
+def infer(image: Image) -> dict[str, Union[list, dict[str, list]]]:
+    rt_out = retina_layer(image)
+    v1_out = v1_layer(rt_out)
+    v2_out = v2_layer(v1_out)
+    v3_out = v3_layer(v2_out)
+    it_out = it_layer(v3_out)
+
+    return {
+        'retina': rt_out.tolist(),
+        'activations': _list_convert(v1_out | v2_out | v3_out),
+        'predictions': it_out
+    }
+
+if __name__ == '__main__':
+    image_path = argv[1]
+    image = Image.open(image_path)
+    image = preprocess_image(image)
+
+    result = infer(image)
+    predictions = result['predictions']
+
+    if len(predictions) == 0:
+        print(f'Unable to identify a digit in the input image "{image_path}".')
+        exit(1)
+    else:
+        print(f'The digit depicted in the input image "{image_path}" is a {predictions[0]}.')
+        exit(0)
