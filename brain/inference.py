@@ -38,6 +38,10 @@ def infer(image: Image) -> dict[str, Union[list, dict[str, list]]]:
     }
 
 if __name__ == '__main__':
+    if len(argv) < 2:
+        print(f'Usage: python {argv[0]!r} image_path')
+        exit(1)
+
     image_path = argv[1]
     image = Image.open(image_path)
     image = preprocess_image(image)
