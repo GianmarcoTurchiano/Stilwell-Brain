@@ -122,14 +122,14 @@ def _evaluate(total: int, correct: int, unclassified: int, class_correct: list[i
     global_accuracy = (correct / total) * 100
     unclassified_rate = (unclassified / total) * 100
 
-    print(f'Global Accuracy: {global_accuracy:.2f}%\t({correct} / {total})')
-    print(f'Unclassified: {unclassified_rate:.2f}%\t({unclassified} / {total})')
+    print(f'Global Accuracy: {global_accuracy:.2f}% ({correct} / {total})')
+    print(f'Unclassified: {unclassified_rate:.2f}% ({unclassified} / {total})')
 
     print('\nClass-wise Accuracy:')
     for i, tot in enumerate(class_total):
         corr = class_correct[i]
         accuracy = (corr / tot) * 100
-        print(f'Digit {i}: {accuracy:.2f}%\t({corr} / {tot})')
+        print(f'Digit {i}: {accuracy:.2f}% ({corr} / {tot})')
 
 def _test(base_url: str, cache_dir_path: Path, images_filename: str, labels_filename: str):
     _download(base_url, cache_dir_path, images_filename)
