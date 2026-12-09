@@ -65,7 +65,7 @@ async function initPyodide() {
     const pyodide = await loadPyodide();
     await pyodide.loadPackage(["numpy", "pillow"]);
 
-    const baseBrainUrl = "../brain";
+    const baseBrainUrl = "./brain";
     const filesToLoad = [
         { url: `${baseBrainUrl}/inference.py`, path: "/brain/inference.py" },
         { url: `${baseBrainUrl}/layers/retina.py`, path: "/brain/layers/retina.py" },
