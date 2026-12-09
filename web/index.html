@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Stilwell Brain</title>
+        <script src="https://cdn.jsdelivr.net/pyodide/v0.27.4/full/pyodide.js"></script>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <h1>Stilwell Brain</h1>
+        <p id="status">Loading Python runtime...</p>
+
+        <canvas id="drawCanvas" width="280" height="280"></canvas>
+
+        <div class="controls">
+            <button id="runBtn" disabled>
+                Run Inference
+            </button>
+            <button id="clearBtn">
+                Clear
+            </button>
+        </div>
+
+        <pre id="output"></pre>
+
+        <script src="script.js"></script>
+    </body>
+</html>
