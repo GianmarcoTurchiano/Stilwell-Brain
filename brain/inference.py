@@ -39,7 +39,8 @@ def infer(image: Image) -> dict[str, Union[list, dict[str, list]]]:
 
 if __name__ == '__main__':
     if len(argv) < 2:
-        print(f'Usage: python {argv[0]!r} image_path')
+        script_filename = argv[0]
+        print(f'Usage: python {script_filename!r} <image_path>')
         exit(1)
 
     image_path = argv[1]
@@ -50,8 +51,8 @@ if __name__ == '__main__':
     predictions = result['predictions']
 
     if len(predictions) == 0:
-        print(f'Unable to identify a digit in the input image "{image_path}".')
+        print(f'Unable to identify a digit in the input image {image_path!r}.')
         exit(1)
     else:
-        print(f'The digit depicted in the input image "{image_path}" is a {predictions[0]}.')
+        print(f'The digit depicted in the input image {image_path!r} is a {predictions[0]}.')
         exit(0)
