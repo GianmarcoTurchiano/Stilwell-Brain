@@ -2,8 +2,8 @@ const canvas = document.getElementById("drawCanvas");
 const ctx = canvas.getContext("2d");
 const status_element = document.getElementById("status");
 const output_element = document.getElementById("output");
-const run_button = document.getElementById("runBtn");
 const clear_button = document.getElementById("clearBtn");
+let brain;
 
 function clear_canvas()
 {
@@ -13,9 +13,8 @@ function clear_canvas()
     ctx.lineWidth = 18;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
+    infer();
 }
-
-clear_canvas();
 
 let drawing = false;
 
@@ -41,24 +40,6 @@ function get_position(e)
     };
 }
 
-canvas.addEventListener("pointerdown", (e) => {
-    drawing = true;
-    const { x, y } = get_position(e);
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-});
-
-canvas.addEventListener("pointermove", (e) => {
-    if (!drawing) {
-        return;
-    }
-    
-    const { x, y } = get_position(e);
-    ctx.lineTo(x, y);
-    ctx.stroke();
-});
-
-window.addEventListener("pointerup", () => { drawing = false; });
 clear_button.addEventListener("click", clear_canvas);
 
 async function load_brain()
@@ -74,30 +55,50 @@ async function load_brain()
     data = await response.arrayBuffer()
     pyodide.unpackArchive(data, "zip");
 
-    const inference = pyodide.pyimport("inference");
-    status_element.textContent = "";
-    run_button.disabled = false;
-    return inference;
+    const brain = pyodide.pyimport("inference");
+    return brain;
 }
 
-const brain_ready = load_brain().catch((err) => {
-    status_element.textContent = `Error: ${err.message}`;
-    console.error(err);
-});
-
-run_button.addEventListener("click", async () => {
-    const bridge = await brain_ready;
-    run_button.disabled = true;
-
+function infer()
+{
     try {
         data = canvas.toDataURL("image/png")
-        output_element.textContent = bridge.web_inference(data);
+        output_element.textContent = brain.web_inference(data);
     }
-    catch (err) {
-        output_element.textContent = String(err);
-        status_element.textContent = "Inference failed.";
+    catch(error) {
+        output_element.textContent = String(error);
     }
     finally {
-        run_button.disabled = false;
+        clear_button.disabled = false;
     }
-});
+}
+
+addEventListener("load", async () => {
+    brain = await load_brain().catch((error) => {
+        output_element.textContent = String(error);
+    });
+
+    clear_canvas();
+
+    canvas.addEventListener("pointerdown", (e) => {
+        drawing = true;
+        const { x, y } = get_position(e);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+        if (!drawing) {
+            return;
+        }
+        
+        const { x, y } = get_position(e);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+    });
+
+    window.addEventListener("pointerup", () => {
+        drawing = false;
+        infer()
+    });
+})
