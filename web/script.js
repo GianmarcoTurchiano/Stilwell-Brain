@@ -3,6 +3,7 @@ const ctx = canvas.getContext("2d");
 const status_element = document.getElementById("status");
 const output_element = document.getElementById("output");
 const clear_button = document.getElementById("clearBtn");
+const samples_element = document.getElementById("samples");
 let brain;
 
 function clear_canvas()
@@ -10,10 +11,32 @@ function clear_canvas()
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.strokeStyle = "#000000";
-    ctx.lineWidth = 18;
+    ctx.lineWidth = 10;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    infer();
+}
+
+function load_sample(digit)
+{
+    const image = new Image();
+    image.onload = () => {
+        clear_canvas();
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        infer();
+    };
+    image.src = `./samples/${digit}.png`;
+}
+
+for (let digit = 0; digit < 10; digit++) {
+    const button = document.createElement("button");
+    button.textContent = digit;
+    button.disabled = true;
+
+    button.addEventListener("click", () => {
+        load_sample(digit);
+    });
+    
+    samples_element.append(button);
 }
 
 let drawing = false;
@@ -40,7 +63,10 @@ function get_position(e)
     };
 }
 
-clear_button.addEventListener("click", clear_canvas);
+clear_button.addEventListener("click", () => {
+    clear_canvas();
+    infer();
+});
 
 async function load_brain()
 {
@@ -68,17 +94,26 @@ function infer()
     catch(error) {
         output_element.textContent = String(error);
     }
-    finally {
-        clear_button.disabled = false;
-    }
 }
 
 addEventListener("load", async () => {
-    brain = await load_brain().catch((error) => {
-        output_element.textContent = String(error);
-    });
-
     clear_canvas();
+
+    try {
+        brain = await load_brain();
+    }
+    catch (error) {
+        output_element.textContent = `Failed to load: ${error}`;
+        return;
+    }
+
+    infer();
+    clear_button.disabled = false;
+
+    for(const sample_button of samples_element.children)
+    {
+        sample_button.disabled = false;
+    }
 
     canvas.addEventListener("pointerdown", (e) => {
         drawing = true;
@@ -98,7 +133,10 @@ addEventListener("load", async () => {
     });
 
     window.addEventListener("pointerup", () => {
-        drawing = false;
-        infer()
+        if (drawing)
+        {
+            infer()
+            drawing = false;
+        }
     });
 })
