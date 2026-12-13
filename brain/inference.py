@@ -1,3 +1,6 @@
+import io
+import json
+import base64
 from sys import argv
 from typing import Union
 
@@ -18,9 +21,9 @@ def _list_convert(activations: dict[str, NDArray[np.bool_]]) -> dict[str, list]:
     return activations
 
 def preprocess_image(image: Image):
-    background = Image.new("RGBA", image.size, "white")
+    background = Image.new('RGBA', image.size, 'white')
     image = Image.alpha_composite(background, image)
-    image = image.convert("L")
+    image = image.convert('L')
 
     return image
 
@@ -37,6 +40,15 @@ def infer(image: Image) -> dict[str, Union[list, dict[str, list]]]:
         'predictions': it_out
     }
 
+def web_inference(data_url: str) -> str:
+    _, b64_str = data_url.split(",", 1)
+    b64_data = base64.b64decode(b64_str)
+    b64_data_stream = io.BytesIO(b64_data)
+    raw_image = Image.open(b64_data_stream)
+    image = preprocess_image(raw_image)
+    results = infer(image)
+    return json.dumps(results, indent=2)
+
 if __name__ == '__main__':
     if len(argv) < 2:
         script_filename = argv[0]
@@ -47,8 +59,8 @@ if __name__ == '__main__':
     image = Image.open(image_path)
     image = preprocess_image(image)
 
-    result = infer(image)
-    predictions = result['predictions']
+    results = infer(image)
+    predictions = results['predictions']
 
     if len(predictions) == 0:
         print(f'Unable to identify a digit in the input image {image_path!r}.')
