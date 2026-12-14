@@ -1,7 +1,6 @@
 const retina_canvas = document.getElementById("retinaCanvas");
 const retina_ctx = retina_canvas.getContext("2d");
 const status_element = document.getElementById("status");
-const output_element = document.getElementById("output");
 const clear_button = document.getElementById("clearBtn");
 const samples_element = document.getElementById("samples");
 const predictions_list = document.getElementById("predictionsList");
@@ -16,7 +15,11 @@ const overlay_ctx = overlay_canvas.getContext("2d");
 
 function render_overlay(state)
 {
-    const retina_state = state.retina;
+    const retina_state = state?.retina;
+
+    if (!retina_state) {
+        return
+    }
 
     const n_rows = retina_state.length;
     const n_cols = retina_state[0].length;
@@ -28,7 +31,7 @@ function render_overlay(state)
 
     overlay_ctx.lineWidth = 1;
     overlay_ctx.strokeStyle = "rgba(0, 0, 0, 0.2)";
-    overlay_ctx.fillStyle = "rgba(166, 255, 254, 0.4)";
+    overlay_ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--activation-color").trim();
 
     for (let y = 0; y < n_rows; y++) {
         for (let x = 0; x < n_cols; x++) {
@@ -114,7 +117,11 @@ async function load_brain()
 function render_preditions(state)
 {
     predictions_list.innerHTML = ""
-    const predictions = state.predictions
+    const predictions = state?.predictions
+
+    if (!predictions) {
+        return
+    }
 
     if (predictions.length == 0)
     {
@@ -132,12 +139,46 @@ function render_preditions(state)
 
 function render_activations(state)
 {
-    const activations = state.activations
+    const activations = state.activations;
 
-    for (key in activations) {
-        element = document.getElementById(key)
-        element.innerHTML = activations[key]
-        console.log(activations[key])
+    for (const key in activations)
+    {
+        const element = document.getElementById(key);
+
+        if (!element) {
+            continue;
+        }
+
+        element.innerHTML = "";
+
+        let grid = activations[key];
+
+        if (!Array.isArray(grid[0])) {
+            grid = [grid];
+        }
+
+        const columns = grid[0].length;
+
+        const container = document.createElement("div");
+        container.classList.add("activation-grid");
+        container.style.setProperty("--columns", columns);
+
+        for (let y = 0; y < grid.length; y++)
+        {
+            for (let x = 0; x < columns; x++)
+            {
+                const cell = document.createElement("div");
+                cell.classList.add("activation-cell");
+
+                if (grid[y][x]) {
+                    cell.classList.add("active");
+                }
+
+                container.appendChild(cell);
+            }
+        }
+
+        element.appendChild(container);
     }
 }
 
@@ -146,14 +187,13 @@ function infer()
     try {
         const data = retina_canvas.toDataURL("image/png")
         const output = brain.web_inference(data)
-        output_element.textContent = output;    
         const state = JSON.parse(output);
         render_overlay(state)
         render_preditions(state)
         render_activations(state)
     }
     catch(error) {
-        output_element.textContent = String(error);
+        console.log(error)
     }
 }
 
@@ -184,7 +224,7 @@ addEventListener("load", async () => {
         brain = await load_brain();
     }
     catch (error) {
-        output_element.textContent = `Failed to load: ${error}`;
+        console.log(error);
         return;
     }
 
