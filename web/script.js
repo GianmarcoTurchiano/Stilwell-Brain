@@ -1,5 +1,5 @@
-const canvas = document.getElementById("drawCanvas");
-const ctx = canvas.getContext("2d");
+const retina_canvas = document.getElementById("drawCanvas");
+const retina_ctx = retina_canvas.getContext("2d");
 const status_element = document.getElementById("status");
 const output_element = document.getElementById("output");
 const clear_button = document.getElementById("clearBtn");
@@ -8,22 +8,57 @@ let brain;
 
 const samples_dir = "./samples/"
 
-function clear_canvas()
+const overlay_canvas = document.getElementById("overlayCanvas");
+overlay_canvas.width = retina_canvas.width;
+overlay_canvas.height = retina_canvas.height;
+const overlay_ctx = overlay_canvas.getContext("2d");
+
+function render_overlay(state)
 {
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = "#000000";
-    ctx.lineWidth = 10;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
+    const retina_state = state.retina;
+
+    const n_rows = retina_state.length;
+    const n_cols = retina_state[0].length;
+
+    const cell_width = overlay_canvas.width / n_cols;
+    const cell_height = overlay_canvas.height / n_rows;
+
+    overlay_ctx.clearRect(0, 0, overlay_canvas.width, overlay_canvas.height);
+
+    overlay_ctx.lineWidth = 1;
+    overlay_ctx.strokeStyle = "rgba(0, 0, 0, 0.2)";
+    overlay_ctx.fillStyle = "rgba(166, 255, 254, 0.4)";
+
+    for (let y = 0; y < n_rows; y++) {
+        for (let x = 0; x < n_cols; x++) {
+            const px = x * cell_width;
+            const py = y * cell_height;
+
+            if (retina_state[y][x]) {
+                overlay_ctx.fillRect(px, py, cell_width, cell_height);
+            }
+
+            overlay_ctx.strokeRect(px, py, cell_width, cell_height);
+        }
+    }
+}
+
+function clear_retina()
+{
+    retina_ctx.fillStyle = "#ffffff";
+    retina_ctx.fillRect(0, 0, retina_canvas.width, retina_canvas.height);
+    retina_ctx.strokeStyle = "#000000";
+    retina_ctx.lineWidth = 10;
+    retina_ctx.lineCap = "round";
+    retina_ctx.lineJoin = "round";
 }
 
 function load_sample(digit_file)
 {
     const image = new Image();
     image.onload = () => {
-        clear_canvas();
-        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        clear_retina();
+        retina_ctx.drawImage(image, 0, 0, retina_canvas.width, retina_canvas.height);
         infer();
     };
     image.src = samples_dir + digit_file + '.png';
@@ -33,7 +68,7 @@ let drawing = false;
 
 function get_position(e)
 {
-    const bounds = canvas.getBoundingClientRect();
+    const bounds = retina_canvas.getBoundingClientRect();
     
     let client_x;
     let client_y;
@@ -54,7 +89,7 @@ function get_position(e)
 }
 
 clear_button.addEventListener("click", () => {
-    clear_canvas();
+    clear_retina();
     infer();
 });
 
@@ -78,8 +113,11 @@ async function load_brain()
 function infer()
 {
     try {
-        data = canvas.toDataURL("image/png")
-        output_element.textContent = brain.web_inference(data);
+        const data = retina_canvas.toDataURL("image/png")
+        const output = brain.web_inference(data)
+        output_element.textContent = output;    
+        const state = JSON.parse(output);
+        render_overlay(state)
     }
     catch(error) {
         output_element.textContent = String(error);
@@ -107,7 +145,7 @@ addEventListener("load", async () => {
         }
     }
 
-    clear_canvas();
+    clear_retina();
 
     try {
         brain = await load_brain();
@@ -125,27 +163,27 @@ addEventListener("load", async () => {
         sample_button.disabled = false;
     }
 
-    canvas.addEventListener("pointerdown", (e) => {
+    retina_canvas.addEventListener("pointerdown", (e) => {
         drawing = true;
         const { x, y } = get_position(e);
-        ctx.beginPath();
-        ctx.moveTo(x, y);
+        retina_ctx.beginPath();
+        retina_ctx.moveTo(x, y);
     });
 
-    canvas.addEventListener("pointermove", (e) => {
+    retina_canvas.addEventListener("pointermove", (e) => {
         if (!drawing) {
             return;
         }
         
         const { x, y } = get_position(e);
-        ctx.lineTo(x, y);
-        ctx.stroke();
+        retina_ctx.lineTo(x, y);
+        retina_ctx.stroke();
+        infer();
     });
 
     window.addEventListener("pointerup", () => {
         if (drawing)
         {
-            infer()
             drawing = false;
         }
     });
