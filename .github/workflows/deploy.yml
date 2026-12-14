@@ -23,7 +23,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Zipping
+      - name: Generate manifest
+        run: make manifest
+
+      - name: Generate archive
         run: make archive
 
       - uses: actions/upload-pages-artifact@v5

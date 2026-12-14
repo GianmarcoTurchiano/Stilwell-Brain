@@ -1,17 +1,22 @@
 .PHONY: all clean archive serve
 
-ZIP_FILE_NAME := brain.zip
-DIRECTORY_PATH := brain
+BRAIN_ZIP := brain.zip
+BRAIN_DIR := brain
 IGNORE_PATTERN := *__pycache__*
-PYTHON_COMMAND := python3
+PYTHON_CMD := python3
+MANIFEST_SCRIPT := manifest.py
+SAMPLES_DIR = ./samples
 
-all: clean archive serve
+all: manifest clean archive serve
 
 clean:
-	rm -f $(ZIP_FILE_NAME)
+	rm -f $(BRAIN_ZIP)
 
 archive:
-	cd $(DIRECTORY_PATH) && zip -r ../$(ZIP_FILE_NAME) . -x "$(IGNORE_PATTERN)"
+	cd $(BRAIN_DIR) && zip -r ../$(BRAIN_ZIP) . -x "$(IGNORE_PATTERN)"
+
+manifest:
+	${PYTHON_CMD} ${SAMPLES_DIR}/${MANIFEST_SCRIPT}
 
 serve:
-	${PYTHON_COMMAND} -m http.server
+	${PYTHON_CMD} -m http.server

@@ -6,6 +6,8 @@ const clear_button = document.getElementById("clearBtn");
 const samples_element = document.getElementById("samples");
 let brain;
 
+const samples_dir = "./samples/"
+
 function clear_canvas()
 {
     ctx.fillStyle = "#ffffff";
@@ -16,7 +18,7 @@ function clear_canvas()
     ctx.lineJoin = "round";
 }
 
-function load_sample(digit)
+function load_sample(digit_file)
 {
     const image = new Image();
     image.onload = () => {
@@ -24,19 +26,7 @@ function load_sample(digit)
         ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
         infer();
     };
-    image.src = `./samples/${digit}.png`;
-}
-
-for (let digit = 0; digit < 10; digit++) {
-    const button = document.createElement("button");
-    button.textContent = digit;
-    button.disabled = true;
-
-    button.addEventListener("click", () => {
-        load_sample(digit);
-    });
-    
-    samples_element.append(button);
+    image.src = samples_dir + digit_file + '.png';
 }
 
 let drawing = false;
@@ -97,6 +87,26 @@ function infer()
 }
 
 addEventListener("load", async () => {
+    clear_button.disabled = true;
+
+    const response = await fetch(samples_dir + "manifest.json");
+
+    if (response.ok) {
+        const digits = await response.json();
+
+        for (const digit of digits) {
+            const button = document.createElement("button");
+            button.textContent = digit;
+            button.disabled = true;
+
+            button.addEventListener("click", () => {
+                load_sample(digit);
+            });
+            
+            samples_element.append(button);
+        }
+    }
+
     clear_canvas();
 
     try {

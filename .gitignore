@@ -3,3 +3,4 @@ __pycache__
 requirements.in
 .mnist
 brain.zip
+samples/manifest.json
