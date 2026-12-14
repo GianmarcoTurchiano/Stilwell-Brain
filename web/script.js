@@ -1,9 +1,10 @@
-const retina_canvas = document.getElementById("drawCanvas");
+const retina_canvas = document.getElementById("retinaCanvas");
 const retina_ctx = retina_canvas.getContext("2d");
 const status_element = document.getElementById("status");
 const output_element = document.getElementById("output");
 const clear_button = document.getElementById("clearBtn");
 const samples_element = document.getElementById("samples");
+const predictions_list = document.getElementById("predictionsList");
 let brain;
 
 const samples_dir = "./samples/"
@@ -110,6 +111,36 @@ async function load_brain()
     return brain;
 }
 
+function render_preditions(state)
+{
+    predictions_list.innerHTML = ""
+    const predictions = state.predictions
+
+    if (predictions.length == 0)
+    {
+        const item = document.createElement("li");
+        item.textContent = "No predictions."
+        predictions_list.append(item)
+    }
+
+    for (const prediction of predictions) {
+        const item = document.createElement("li");
+        item.textContent = prediction
+        predictions_list.append(item)
+    }
+}
+
+function render_activations(state)
+{
+    const activations = state.activations
+
+    for (key in activations) {
+        element = document.getElementById(key)
+        element.innerHTML = activations[key]
+        console.log(activations[key])
+    }
+}
+
 function infer()
 {
     try {
@@ -118,6 +149,8 @@ function infer()
         output_element.textContent = output;    
         const state = JSON.parse(output);
         render_overlay(state)
+        render_preditions(state)
+        render_activations(state)
     }
     catch(error) {
         output_element.textContent = String(error);
@@ -126,7 +159,7 @@ function infer()
 
 addEventListener("load", async () => {
     clear_button.disabled = true;
-
+    retina_ctx.fillStyle = "#c6c6c6";
     const response = await fetch(samples_dir + "manifest.json");
 
     if (response.ok) {
