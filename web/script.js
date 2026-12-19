@@ -173,17 +173,12 @@ function render_activations(state)
 
 function infer()
 {
-    try {
-        const data = retina_canvas.toDataURL("image/png")
-        const output = brain.web_inference(data)
-        const state = JSON.parse(output);
-        render_overlay(state)
-        render_preditions(state)
-        render_activations(state)
-    }
-    catch(error) {
-        console.log(error)
-    }
+    const data = retina_canvas.toDataURL("image/png")
+    const output = brain.web_inference(data)
+    const state = JSON.parse(output);
+    render_overlay(state)
+    render_preditions(state)
+    render_activations(state)
 }
 
 function canvas_buttons_set_disabled(bool)
