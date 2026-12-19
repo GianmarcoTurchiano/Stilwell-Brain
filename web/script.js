@@ -49,15 +49,8 @@ function render_overlay(state)
 
 function clear_retina()
 {
-    retina_ctx.fillStyle = "#ffffff";
     retina_ctx.fillRect(0, 0, retina_canvas.width, retina_canvas.height);
-    retina_ctx.strokeStyle = "#000000";
-    retina_ctx.lineWidth = 10;
-    retina_ctx.lineCap = "round";
-    retina_ctx.lineJoin = "round";
 }
-
-let drawing = false;
 
 function get_position(e)
 {
@@ -191,8 +184,15 @@ function canvas_buttons_set_disabled(bool)
     }
 }
 
-
 addEventListener("load", async () => {
+    let drawing = false;
+
+    retina_ctx.fillStyle = "#ffffff";
+    retina_ctx.strokeStyle = "#000000";
+    retina_ctx.lineWidth = 10;
+    retina_ctx.lineCap = "round";
+    retina_ctx.lineJoin = "round";
+
     clear_button.disabled = true;
 
     const response = await fetch(samples_dir + "manifest.json");
@@ -222,8 +222,6 @@ addEventListener("load", async () => {
             samples_element.append(button);
         }
     }
-
-    clear_retina();
 
     brain = await load_brain();
 
