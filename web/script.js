@@ -57,17 +57,6 @@ function clear_retina()
     retina_ctx.lineJoin = "round";
 }
 
-function load_sample(digit_file)
-{
-    const image = new Image();
-    image.onload = () => {
-        clear_retina();
-        retina_ctx.drawImage(image, 0, 0, retina_canvas.width, retina_canvas.height);
-        infer();
-    };
-    image.src = samples_dir + digit_file + '.png';
-}
-
 let drawing = false;
 
 function get_position(e)
@@ -197,13 +186,33 @@ function infer()
     }
 }
 
+function canvas_buttons_set_disabled(bool)
+{
+    clear_button.disabled = bool;
+
+    for(const sample_button of samples_element.children)
+    {
+        sample_button.disabled = bool;
+    }
+}
+
+
 addEventListener("load", async () => {
     clear_button.disabled = true;
-    retina_ctx.fillStyle = "#c6c6c6";
+
     const response = await fetch(samples_dir + "manifest.json");
 
     if (response.ok) {
         const digits = await response.json();
+
+        const image = new Image();
+
+        image.addEventListener("load",() => {
+            clear_retina();
+            retina_ctx.drawImage(image, 0, 0, retina_canvas.width, retina_canvas.height);
+            infer();
+            canvas_buttons_set_disabled(false)
+        });
 
         for (const digit of digits) {
             const button = document.createElement("button");
@@ -211,7 +220,8 @@ addEventListener("load", async () => {
             button.disabled = true;
 
             button.addEventListener("click", () => {
-                load_sample(digit);
+                canvas_buttons_set_disabled(true)
+                image.src = samples_dir + digit + '.png';
             });
             
             samples_element.append(button);
@@ -220,21 +230,11 @@ addEventListener("load", async () => {
 
     clear_retina();
 
-    try {
-        brain = await load_brain();
-    }
-    catch (error) {
-        console.log(error);
-        return;
-    }
+    brain = await load_brain();
 
     infer();
-    clear_button.disabled = false;
 
-    for(const sample_button of samples_element.children)
-    {
-        sample_button.disabled = false;
-    }
+    canvas_buttons_set_disabled(false)
 
     retina_canvas.addEventListener("pointerdown", (e) => {
         drawing = true;
