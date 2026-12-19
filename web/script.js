@@ -62,7 +62,7 @@ function get_position(e, canvas)
     };
 }
 
-async function create_samples_buttons(samples_dir, retina_canvas, overlay_canvas, predictions_list, clear_button, samples_buttons, brain_module)
+async function create_samples_buttons(samples_dir, retina_canvas, overlay_canvas, canvas_spinner, predictions_list, clear_button, samples_buttons, brain_module)
 {
     const retina_ctx = retina_canvas.getContext("2d");
     const response = await fetch(samples_dir + "manifest.json");
@@ -76,6 +76,8 @@ async function create_samples_buttons(samples_dir, retina_canvas, overlay_canvas
             retina_ctx.drawImage(image, 0, 0, retina_canvas.width, retina_canvas.height);
             render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, predictions_list);
             canvas_buttons_set_disabled(false, clear_button, samples_buttons);
+            retina_canvas.classList.toggle("disabled", false);
+            canvas_spinner.hidden = true;
         });
 
         for (const digit of digits) {
@@ -83,7 +85,9 @@ async function create_samples_buttons(samples_dir, retina_canvas, overlay_canvas
             button.textContent = digit;
 
             button.addEventListener("click", () => {
-                canvas_buttons_set_disabled(true, clear_button, samples_buttons)
+                canvas_buttons_set_disabled(true, clear_button, samples_buttons);
+                retina_canvas.classList.toggle("disabled", true);
+                canvas_spinner.hidden = false;
                 image.src = samples_dir + digit + '.png';
             });
             
@@ -207,6 +211,7 @@ addEventListener("load", async () => {
     const clear_button = document.getElementById("clearBtn");
     const samples_buttons = document.getElementById("samples_buttons");
     const predictions_list = document.getElementById("predictionsList");
+    const canvas_spinner = document.getElementById("canvasSpinner");
 
     const retina_canvas = document.getElementById("retinaCanvas");
     const retina_ctx = retina_canvas.getContext("2d");
@@ -220,11 +225,11 @@ addEventListener("load", async () => {
     overlay_canvas.width = retina_canvas.width;
     overlay_canvas.height = retina_canvas.height;
 
-    const zip_file_path = "./brain.zip"
+    const zip_file_path = "./brain.zip";
     const brain_module = await load_brain_module(zip_file_path);
 
     const samples_dir = "./samples/"
-    await create_samples_buttons(samples_dir, retina_canvas, overlay_canvas, predictions_list, clear_button, samples_buttons, brain_module)
+    await create_samples_buttons(samples_dir, retina_canvas, overlay_canvas, canvas_spinner, predictions_list, clear_button, samples_buttons, brain_module);
 
     clear_button.addEventListener("click", () => {
         clear_canvas(retina_canvas);
