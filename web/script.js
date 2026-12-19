@@ -260,4 +260,10 @@ addEventListener("load", async () => {
             drawing = false;
         }
     });
-})
+
+    const loader = document.getElementById("loader");
+    
+    if (loader) {
+        loader.remove();
+    }
+});
