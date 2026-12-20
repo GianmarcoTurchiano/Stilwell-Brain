@@ -15,17 +15,17 @@ def _detected_digits(v3_out: dict[str, NDArray[np.bool_]]) -> NDArray[np.bool_]:
 
     return detected_digits
 
-def _predict(detected_digits: NDArray[np.bool_]) -> list[int]:
-    predictions = []
+def _match(detected_digits: NDArray[np.bool_]) -> list[int]:
+    matches = []
 
     for n in _IT_PRIORITY_QUEUE:
         if detected_digits[n]:
-            predictions.append(n)
+            matches.append(n)
 
-    return predictions
+    return matches
 
 def it_layer(v3_out: dict[str, NDArray[np.bool_]]) -> list[int]:
     detected_digits = _detected_digits(v3_out)
-    predictions = _predict(detected_digits)
+    matches = _match(detected_digits)
 
-    return predictions
+    return matches

@@ -62,7 +62,7 @@ function get_position(e, canvas)
     };
 }
 
-async function create_samples_buttons(samples_dir, retina_canvas, overlay_canvas, canvas_spinner, predictions_list, clear_button, samples_buttons, brain_module)
+async function create_samples_buttons(samples_dir, retina_canvas, overlay_canvas, canvas_spinner, matches_list, clear_button, samples_buttons, brain_module)
 {
     const retina_ctx = retina_canvas.getContext('2d');
     const manifest_file_path = samples_dir + 'manifest.json'
@@ -79,7 +79,7 @@ async function create_samples_buttons(samples_dir, retina_canvas, overlay_canvas
     image.addEventListener('load',() => {
         clear_canvas(retina_canvas);
         retina_ctx.drawImage(image, 0, 0, retina_canvas.width, retina_canvas.height);
-        render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, predictions_list);
+        render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, matches_list);
         canvas_buttons_set_disabled(false, clear_button, samples_buttons);
         retina_canvas.classList.toggle('disabled', false);
         canvas_spinner.hidden = true;
@@ -116,26 +116,26 @@ async function load_brain_module(zip_file_path)
     return pyodide.pyimport('inference');
 }
 
-function _render_predictions(state, predictions_list)
+function _render_matches(state, matches_list)
 {
-    predictions_list.innerHTML = ''
-    const predictions = state?.predictions
+    matches_list.innerHTML = ''
+    const matches = state?.it
 
-    if (!predictions) {
+    if (!matches) {
         return
     }
 
-    if (predictions.length == 0)
+    if (matches.length == 0)
     {
         const item = document.createElement('li');
-        item.textContent = 'No predictions.'
-        predictions_list.append(item)
+        item.textContent = 'No matches.'
+        matches_list.append(item)
     }
 
-    for (const prediction of predictions) {
+    for (const match of matches) {
         const item = document.createElement('li');
-        item.textContent = prediction
-        predictions_list.append(item)
+        item.textContent = match
+        matches_list.append(item)
     }
 }
 
@@ -191,11 +191,11 @@ function _classify_canvas(brain_module, canvas)
     return JSON.parse(output);
 }
 
-function render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, predictions_list)
+function render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, matches_list)
 {
     const state = _classify_canvas(brain_module, retina_canvas);
     _render_overlay(state, overlay_canvas);
-    _render_predictions(state, predictions_list);
+    _render_matches(state, matches_list);
     _render_activations(state);
 }
 
@@ -214,7 +214,7 @@ addEventListener('load', async () => {
 
     const clear_button = document.getElementById('clearBtn');
     const samples_buttons = document.getElementById('samplesButtons');
-    const predictions_list = document.getElementById('predictionsList');
+    const matches_list = document.getElementById('matchesList');
     const canvas_spinner = document.getElementById('canvasSpinner');
     const loader = document.getElementById('loader');
 
@@ -234,11 +234,11 @@ addEventListener('load', async () => {
     const brain_module = await load_brain_module(zip_file_path);
 
     const samples_dir = './samples/'
-    await create_samples_buttons(samples_dir, retina_canvas, overlay_canvas, canvas_spinner, predictions_list, clear_button, samples_buttons, brain_module);
+    await create_samples_buttons(samples_dir, retina_canvas, overlay_canvas, canvas_spinner, matches_list, clear_button, samples_buttons, brain_module);
 
     clear_button.addEventListener('click', () => {
         clear_canvas(retina_canvas);
-        render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, predictions_list);
+        render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, matches_list);
     });
 
     retina_canvas.addEventListener('pointerdown', (e) => {
@@ -256,7 +256,7 @@ addEventListener('load', async () => {
         const { x, y } = get_position(e, retina_canvas);
         retina_ctx.lineTo(x, y);
         retina_ctx.stroke();
-        render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, predictions_list);
+        render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, matches_list);
     });
 
     window.addEventListener('pointerup', () => {
@@ -266,7 +266,7 @@ addEventListener('load', async () => {
         }
     });
 
-    render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, predictions_list);
+    render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, matches_list);
 
     loader.remove();
 });

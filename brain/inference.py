@@ -37,7 +37,7 @@ def infer(image: Image) -> dict[str, Union[list, dict[str, list]]]:
     return {
         'retina': rt_out.tolist(),
         'activations': _list_convert(v1_out | v2_out | v3_out),
-        'predictions': it_out
+        'it': it_out
     }
 
 def web_inference(data_url: str) -> str:
@@ -60,11 +60,11 @@ if __name__ == '__main__':
     image = preprocess_image(image)
 
     results = infer(image)
-    predictions = results['predictions']
+    matches = results['it']
 
-    if len(predictions) == 0:
+    if len(matches) == 0:
         print(f'Unable to identify a digit in the input image {image_path!r}.')
         exit(1)
     else:
-        print(f'The digit depicted in the input image {image_path!r} is a {predictions[0]}.')
+        print(f'The digit depicted in the input image {image_path!r} is a {matches[0]}.')
         exit(0)

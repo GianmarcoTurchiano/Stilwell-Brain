@@ -104,15 +104,15 @@ def _infer(images: np.ndarray, labels: np.ndarray):
         image = _process_image(image)
         results = infer(image)
 
-        predictions = results['predictions']
+        matches = results['it']
 
-        if not predictions:
+        if not matches:
             unclassified += 1
             continue
 
-        prediction = predictions[0]
+        match = matches[0]
 
-        if prediction == label:
+        if match == label:
             correct += 1
             class_correct[label] += 1
 
