@@ -1,4 +1,4 @@
-.PHONY: all clean archive serve
+.PHONY: all clean archive serve requirements
 
 BRAIN_ZIP := brain.zip
 BRAIN_DIR := brain
@@ -6,6 +6,8 @@ IGNORE_PATTERN := *__pycache__*
 PYTHON_CMD := python3
 MANIFEST_SCRIPT := manifest.py
 SAMPLES_DIR = ./samples
+REQ_IN := requirements.in
+REQ_TXT := requirements.txt
 
 all: manifest clean archive serve
 
@@ -20,3 +22,7 @@ manifest:
 
 serve:
 	${PYTHON_CMD} -m http.server
+
+requirements:
+	$(PYTHON_CMD) -m pip freeze > $(REQ_IN)
+	pip-compile $(REQ_IN) -o $(REQ_TXT)
