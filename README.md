@@ -1,6 +1,8 @@
-# Stilwell Brain
+# The Stilwell Brain
 
-WIP recreation of [Vsauce's Stilwell Brain](https://www.youtube.com/watch?v=rA5qnZUXcqo) with an interactive [web UI](https://gianmarcoturchiano.github.io/Stilwell-Brain/).
+An hopefully faithful recreation of [Vsauce's Stilwell Brain](https://www.youtube.com/watch?v=rA5qnZUXcqo), with an interactive [web UI](https://gianmarcoturchiano.github.io/Stilwell-Brain/).
+
+It's basically a very simple pattern matching system. The *"V1"* and *"V2"* outputs are not actually necessary, but I think that this system is a pretty effective way of demonstrating how low level input features can be merged into increasingly more abstract constructs.
 
 ## Setup
 
@@ -36,24 +38,25 @@ You can run the tests yourself with the following command.
 python brain/test.py
 ```
 
-### Overall Performance
+### Results
 
-| Metric | Train Dataset | Test Dataset |
-| --- | --- | --- |
-| **Accuracy** | 21.55% (12928 / 60000) | 23.73% (2373 / 10000) |
-| **Unclassified** | 37.11% (22268 / 60000) | 35.25% (3525 / 10000) |
+```
+Unmatched: 36.85% (25793 / 70000)
 
-### Class-wise Accuracy
+              precision    recall  f1-score   support
 
-| Digit | Train Accuracy | Train Samples | Test Accuracy | Test Samples |
-| --- | --- | --- | --- | --- |
-| **0** | 13.86% | 821 / 5923 | 17.76% | 174 / 980 |
-| **1** | 60.40% | 4072 / 6742 | 63.79% | 724 / 1135 |
-| **2** | 2.62% | 156 / 5958 | 3.10% | 32 / 1032 |
-| **3** | 17.27% | 1059 / 6131 | 14.85% | 150 / 1010 |
-| **4** | 12.44% | 727 / 5842 | 15.58% | 153 / 982 |
-| **5** | 12.34% | 669 / 5421 | 11.66% | 104 / 892 |
-| **6** | 17.74% | 1050 / 5918 | 22.86% | 219 / 958 |
-| **7** | 26.29% | 1647 / 6265 | 27.33% | 281 / 1028 |
-| **8** | 19.35% | 1132 / 5851 | 22.28% | 217 / 974 |
-| **9** | 26.81% | 1595 / 5949 | 31.62% | 319 / 1009 |
+           0       0.92      0.27      0.41      3750
+           1       0.19      1.00      0.32      4814
+           2       0.51      0.04      0.08      4311
+           3       0.86      0.21      0.34      5635
+           4       0.98      0.26      0.41      3447
+           5       0.91      0.21      0.35      3599
+           6       0.63      0.29      0.40      4363
+           7       0.28      0.65      0.39      2947
+           8       0.61      0.22      0.32      6236
+           9       0.53      0.37      0.44      5105
+
+    accuracy                           0.35     44207
+   macro avg       0.64      0.35      0.35     44207
+weighted avg       0.64      0.35      0.34     44207
+```
