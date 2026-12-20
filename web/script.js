@@ -129,6 +129,7 @@ function _render_matches(state, matches_list)
     {
         const item = document.createElement('li');
         item.textContent = 'No matches.'
+        item.classList.add("empty");
         matches_list.append(item)
     }
 

@@ -15,127 +15,86 @@
             <span>Based on the work of <a href="https://www.youtube.com/watch?v=rA5qnZUXcqo" target="_blank">Vsauce</a> & <a href="https://github.com/celiasmith/mind_field_stilwell_brain/" target="_blank">Chris Eliasmith</a></span>
         </header>
 
-        <h2>Retina</h2>
+        <main class="pipeline">
+            <section class="panel retina-panel">
+                <h2>Retina</h2>
+                <div id="samplesButtons" class="controls"></div>
+                <div id="canvasContainer">
+                    <canvas id="retinaCanvas" width="250" height="250"></canvas>
+                    <canvas id="overlayCanvas"></canvas>
+                    <div id="canvasSpinner" hidden><div class="spinner"></div></div>
+                </div>
+                <button id="clearBtn" class="controls">Clear</button>
+            </section>
 
-        <div id="samplesButtons" class="controls"></div>
-
-        <div id="canvasContainer">
-            <canvas id="retinaCanvas" width="250" height="250"></canvas>
-            <canvas id="overlayCanvas"></canvas>
-            <div id="canvasSpinner" hidden><div class="spinner"></div></div>
-        </div>
-
-        <button id="clearBtn" class="controls">
-            Clear
-        </button>
-
-        <div>
-            <h2>Activations</h2>
-            <div>
-                <div>
-                    <h3>V1</h3>
+            <section class="panel activations-panel">
+                <h2>Activations</h2>
+                <div class="activations-stack">
                     <div>
-                        <h4>Short Horizontal Lines</h4>
-                        <div id="v1-short-horizontal-lines"></div>
+                        <h3>V1</h3>
+                        <div class="v1-row">
+                            <div>
+                                <h4>Short Horizontal Lines</h4>
+                                <div id="v1-short-horizontal-lines"></div>
+                            </div>
+                            <div>
+                                <h4>Short Vertical Lines</h4>
+                                <div id="v1-short-vertical-lines"></div>
+                            </div>
+                        </div>
                     </div>
 
                     <div>
-                        <h4>Short Vertical Lines</h4>
-                        <div id="v1-short-vertical-lines"></div>
+                        <h3>V2</h3>
+                        <div class="v2-grid">
+                            <div>
+                                <h4>Bottom-Left Facing Angles</h4>
+                                <div id="v2-down-left-facing-angles"></div>
+                            </div>
+                            <div>
+                                <h4>Bottom-Right Facing Angles</h4>
+                                <div id="v2-down-right-facing-angles"></div>
+                            </div>
+                            <div>
+                                <h4>Upper-Right Facing Angles</h4>
+                                <div id="v2-up-right-facing-angles"></div>
+                            </div>
+                            <div>
+                                <h4>Upper-Left Facing Angles</h4>
+                                <div id="v2-up-left-facing-angles"></div>
+                            </div>
+                            <div>
+                                <h4>Long Vertical Lines</h4>
+                                <div id="v2-long-vertical-lines"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3>V3</h3>
+                        <div class="v3-grid">
+                            <div class="digit-cell"><h4>0</h4><div id="v3-digit-0-label"></div></div>
+                            <div class="digit-cell"><h4>1</h4><div id="v3-digit-1-label"></div></div>
+                            <div class="digit-cell"><h4>2</h4><div id="v3-digit-2-label"></div></div>
+                            <div class="digit-cell"><h4>3</h4><div id="v3-digit-3-label"></div></div>
+                            <div class="digit-cell"><h4>4</h4><div id="v3-digit-4-label"></div></div>
+                            <div class="digit-cell"><h4>5</h4><div id="v3-digit-5-label"></div></div>
+                            <div class="digit-cell"><h4>6</h4><div id="v3-digit-6-label"></div></div>
+                            <div class="digit-cell"><h4>7</h4><div id="v3-digit-7-label"></div></div>
+                            <div class="digit-cell"><h4>8</h4><div id="v3-digit-8-label"></div></div>
+                            <div class="digit-cell"><h4>9</h4><div id="v3-digit-9-label"></div></div>
+                        </div>
                     </div>
                 </div>
-                <div>
-                    <h3>V2</h3>
+            </section>
 
-                    <div>
-                        <h4>Long Vertical Lines</h4>
-                        <div id="v2-long-vertical-lines"></div>
-                    </div>
-
-                    <div>
-                        <h4>Bottom-Left Facing Angles</h4>
-                        <div id="v2-down-left-facing-angles"></div>
-                    </div>
-
-                    <div>
-                        <h4>Bottom-Right Facing Angles</h4>
-                        <div id="v2-down-right-facing-angles"></div>
-                    </div>
-
-                    <div>
-                        <h4>Upper-Right Facing Angles</h4>
-                        <div id="v2-up-right-facing-angles"></div>
-                    </div>
-
-                    <div>
-                        <h4>Upper-Left Facing Angles</h4>
-                        <div id="v2-up-left-facing-angles"></div>
-                    </div>
-
-                </div>
-                <div>
-                    <h3>V3</h3>
-                    
-                    <div>
-                        <h4>0</h4>
-                        <div id="v3-digit-0-label"></div>
-                    </div>
-
-                    <div>
-                        <h4>1</h4>
-                        <div id="v3-digit-1-label"></div>
-                    </div>
-
-                    <div>
-                        <h4>2</h4>
-                        <div id="v3-digit-2-label"></div>
-                    </div>
-
-                    <div>
-                        <h4>3</h4>
-                        <div id="v3-digit-3-label"></div>
-                    </div>
-
-                    <div>
-                        <h4>4</h4>
-                        <div id="v3-digit-4-label"></div>
-                    </div>
-
-                    <div>
-                        <h4>5</h4>
-                        <div id="v3-digit-5-label"></div>
-                    </div>
-
-                    <div>
-                        <h4>6</h4>
-                        <div id="v3-digit-6-label"></div>
-                    </div>
-
-                    <div>
-                        <h4>7</h4>
-                        <div id="v3-digit-7-label"></div>
-                    </div>
-
-                    <div>
-                        <h4>8</h4>
-                        <div id="v3-digit-8-label"></div>
-                    </div>
-                    
-                    <div>
-                        <h4>9</h4>
-                        <div id="v3-digit-9-label"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <h2>IT</h2>
-
-        <div>
-            <ul id="matchesList">
-                <li>No matches.</li>
-            </ul>
-        </div>
+            <section class="panel it-panel">
+                <h2>IT</h2>
+                <ul id="matchesList">
+                    <li class="empty">No matches.</li>
+                </ul>
+            </section>
+        </main>
 
         <script src="./web/script.js"></script>
     </body>
