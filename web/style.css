@@ -1,11 +1,11 @@
 :root {
-  --bg: #fff;
-  --surface: #fafafa;
-  --ink: #000;
-  --muted: #555;
-  --border: #767676;
-  --accent: rgba(118, 118, 118, 0.35);
-  --grid-line: rgba(0, 0, 0, 0.2);
+  --bg: #ffeecf;
+  --surface: #f5dec0;
+  --ink: #3b261d;
+  --muted: #6e4a3a;
+  --border: #c9a690;
+  --accent: rgba(211, 101, 130, 0.28);
+  --grid-line: rgba(59, 38, 29, 0.22);
   --cell-size: 32px;
   --cell-gap: 3px;
 }
