@@ -199,60 +199,72 @@ function canvas_buttons_set_disabled(bool, clear_button, samples_buttons)
 }
 
 addEventListener('load', async () => {
-    let drawing = false;
+    try
+    {
+        let drawing = false;
 
-    const clear_button = document.getElementById('clearButton');
-    const samples_buttons = document.getElementById('samplesButtons');
-    const matches_list = document.getElementById('matchesList');
-    const canvas_spinner = document.getElementById('canvasSpinner');
-    const loader = document.getElementById('loader');
+        const clear_button = document.getElementById('clearButton');
+        const samples_buttons = document.getElementById('samplesButtons');
+        const matches_list = document.getElementById('matchesList');
+        const canvas_spinner = document.getElementById('canvasSpinner');
+        const loader = document.getElementById('loader');
 
-    const retina_canvas = document.getElementById('retinaCanvas');
-    const retina_ctx = retina_canvas.getContext('2d');
-    retina_ctx.fillStyle = '#ffffff';
-    retina_ctx.strokeStyle = '#000000';
-    retina_ctx.lineWidth = 10;
-    retina_ctx.lineCap = 'round';
-    retina_ctx.lineJoin = 'round';
+        const retina_canvas = document.getElementById('retinaCanvas');
+        const retina_ctx = retina_canvas.getContext('2d');
+        retina_ctx.fillStyle = '#ffffff';
+        retina_ctx.strokeStyle = '#000000';
+        retina_ctx.lineWidth = 10;
+        retina_ctx.lineCap = 'round';
+        retina_ctx.lineJoin = 'round';
 
-    const overlay_canvas = document.getElementById('overlayCanvas');
-    overlay_canvas.width = retina_canvas.width;
-    overlay_canvas.height = retina_canvas.height;
+        const overlay_canvas = document.getElementById('overlayCanvas');
+        overlay_canvas.width = retina_canvas.width;
+        overlay_canvas.height = retina_canvas.height;
 
-    const zip_file_path = './brain.zip';
-    const brain_module = await load_brain_module(zip_file_path);
+        const zip_file_path = './brain.zip';
+        const brain_module = await load_brain_module(zip_file_path);
 
-    const samples_dir = './samples/'
-    await create_samples_buttons(samples_dir, retina_canvas, overlay_canvas, canvas_spinner, matches_list, clear_button, samples_buttons, brain_module);
+        const samples_dir = './samples/'
+        await create_samples_buttons(samples_dir, retina_canvas, overlay_canvas, canvas_spinner, matches_list, clear_button, samples_buttons, brain_module);
 
-    clear_button.addEventListener('click', () => {
-        clear_canvas(retina_canvas);
+        clear_button.addEventListener('click', () => {
+            clear_canvas(retina_canvas);
+            render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, matches_list);
+        });
+
+        retina_canvas.addEventListener('pointerdown', (e) => {
+            drawing = true;
+            const { x, y } = get_position(e, retina_canvas);
+            retina_ctx.beginPath();
+            retina_ctx.moveTo(x, y);
+        });
+
+        retina_canvas.addEventListener('pointermove', (e) => {
+            if (!drawing) {
+                return;
+            }
+            
+            const { x, y } = get_position(e, retina_canvas);
+            retina_ctx.lineTo(x, y);
+            retina_ctx.stroke();
+            render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, matches_list);
+        });
+
+        window.addEventListener('pointerup', () => {
+            drawing = false;
+        });
+
         render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, matches_list);
-    });
 
-    retina_canvas.addEventListener('pointerdown', (e) => {
-        drawing = true;
-        const { x, y } = get_position(e, retina_canvas);
-        retina_ctx.beginPath();
-        retina_ctx.moveTo(x, y);
-    });
-
-    retina_canvas.addEventListener('pointermove', (e) => {
-        if (!drawing) {
-            return;
-        }
-        
-        const { x, y } = get_position(e, retina_canvas);
-        retina_ctx.lineTo(x, y);
-        retina_ctx.stroke();
-        render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, matches_list);
-    });
-
-    window.addEventListener('pointerup', () => {
-        drawing = false;
-    });
-
-    render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, matches_list);
-
-    loader.remove();
+        loader.remove();
+    }
+    catch (error)
+    {
+        console.error('An error occurred during loading.\n' + error);
+        const loading_error = document.getElementById('loadingError');
+        const loading_spinner = document.getElementById('loadingSpinner');
+        loading_error.innerText = error.msg || error;
+        loading_error.hidden = false;
+        loading_spinner.hidden = true
+    }
 });
