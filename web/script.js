@@ -201,7 +201,7 @@ function canvas_buttons_set_disabled(bool, clear_button, samples_buttons)
 addEventListener('load', async () => {
     let drawing = false;
 
-    const clear_button = document.getElementById('clearBtn');
+    const clear_button = document.getElementById('clearButton');
     const samples_buttons = document.getElementById('samplesButtons');
     const matches_list = document.getElementById('matchesList');
     const canvas_spinner = document.getElementById('canvasSpinner');

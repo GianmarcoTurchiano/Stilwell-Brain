@@ -153,7 +153,7 @@ header a:focus-visible {
 
 .controls,
 #samplesButtons,
-#clearBtn {
+#clearButton {
   width: 254px;
   max-width: 100%;
   margin: 0.5rem 0;
@@ -165,14 +165,14 @@ header a:focus-visible {
   gap: 2px;
 }
 
-#clearBtn {
+#clearButton {
   display: block;
   margin-bottom: 0;
   padding: 0.35rem 0.6rem;
 }
 
 #samplesButtons button,
-#clearBtn {
+#clearButton {
   font: inherit;
   font-size: 0.85rem;
   color: #000;
@@ -188,19 +188,19 @@ header a:focus-visible {
 }
 
 #samplesButtons button:hover:not(:disabled),
-#clearBtn:hover:not(:disabled) {
+#clearButton:hover:not(:disabled) {
   background: #e2e2e2;
   border-color: #444;
 }
 
 #samplesButtons button:active:not(:disabled),
-#clearBtn:active:not(:disabled) {
+#clearButton:active:not(:disabled) {
   background: #d0d0d0;
   border-color: #000;
 }
 
 #samplesButtons button:disabled,
-#clearBtn:disabled {
+#clearButton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -368,7 +368,7 @@ header a:focus-visible {
     min-height: 2.25rem;
   }
 
-  #clearBtn {
+  #clearButton {
     min-height: 2.5rem;
   }
 
