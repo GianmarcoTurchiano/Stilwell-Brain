@@ -106,7 +106,7 @@ async function load_brain_module(zip_file_path)
         throw new Error(`Failed to fetch ${zip_file_path} (${response.status})`);
     }
 
-    data = await response.arrayBuffer()
+    const data = await response.arrayBuffer()
     pyodide.unpackArchive(data, 'zip');
 
     return pyodide.pyimport('inference');
