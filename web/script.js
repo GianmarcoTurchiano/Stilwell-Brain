@@ -1,3 +1,8 @@
+function get_css_var(name)
+{
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
 function _render_overlay(state, overlay_canvas)
 {
     const retina_state = state.retina;
@@ -13,8 +18,8 @@ function _render_overlay(state, overlay_canvas)
     overlay_ctx.clearRect(0, 0, overlay_canvas.width, overlay_canvas.height);
 
     overlay_ctx.lineWidth = 1;
-    overlay_ctx.strokeStyle = 'rgba(0, 0, 0, 0.2)';
-    overlay_ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--activation-color').trim();
+    overlay_ctx.strokeStyle = get_css_var('--grid-line');
+    overlay_ctx.fillStyle = get_css_var('--accent');
 
     for (let y = 0; y < n_rows; y++) {
         for (let x = 0; x < n_cols; x++) {
@@ -211,8 +216,8 @@ addEventListener('load', async () => {
 
         const retina_canvas = document.getElementById('retinaCanvas');
         const retina_ctx = retina_canvas.getContext('2d');
-        retina_ctx.fillStyle = '#ffffff';
-        retina_ctx.strokeStyle = '#000000';
+        retina_ctx.fillStyle = get_css_var('--bg');
+        retina_ctx.strokeStyle = get_css_var('--ink');
         retina_ctx.lineWidth = 10;
         retina_ctx.lineCap = 'round';
         retina_ctx.lineJoin = 'round';
