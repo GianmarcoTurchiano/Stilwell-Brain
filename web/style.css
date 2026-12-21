@@ -360,7 +360,8 @@ header a:focus-visible {
     align-items: center;
   }
 
-  .panel:first-child > h2 {
+  .panel:first-child > h2,
+  .panel:first-child > h3 {
     align-self: stretch;
   }
 
