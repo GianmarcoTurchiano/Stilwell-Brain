@@ -1,10 +1,6 @@
 function _render_overlay(state, overlay_canvas)
 {
-    const retina_state = state?.retina;
-
-    if (!retina_state) {
-        return
-    }
+    const retina_state = state.retina;
 
     const overlay_ctx = overlay_canvas.getContext('2d');
 
@@ -119,11 +115,7 @@ async function load_brain_module(zip_file_path)
 function _render_matches(state, matches_list)
 {
     matches_list.innerHTML = ''
-    const matches = state?.it
-
-    if (!matches) {
-        return
-    }
+    const matches = state.it
 
     if (matches.length == 0)
     {
@@ -144,17 +136,13 @@ function _render_activations(state)
 {
     const activations = state.activations;
 
-    for (const key in activations)
+    for (const activation_id in activations)
     {
-        const element = document.getElementById(key);
-
-        if (!element) {
-            continue;
-        }
+        const element = document.getElementById(activation_id);
 
         element.innerHTML = '';
 
-        let grid = activations[key];
+        let grid = activations[activation_id];
 
         if (!Array.isArray(grid[0])) {
             grid = [grid];
