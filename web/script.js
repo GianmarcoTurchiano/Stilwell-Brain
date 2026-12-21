@@ -249,10 +249,7 @@ addEventListener('load', async () => {
     });
 
     window.addEventListener('pointerup', () => {
-        if (drawing)
-        {
-            drawing = false;
-        }
+        drawing = false;
     });
 
     render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, matches_list);
