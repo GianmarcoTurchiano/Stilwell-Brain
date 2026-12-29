@@ -11,7 +11,7 @@ from PIL import Image
 from layers.retina import retina_layer
 from layers.v1 import v1_layer
 from layers.v2 import v2_layer
-from layers.v3 import v3_layer
+from layers.v4 import v4_layer
 from layers.it import it_layer
 
 def _list_convert(activations: dict[str, NDArray[np.bool_]]) -> dict[str, list]:
@@ -31,12 +31,12 @@ def infer(image: Image) -> dict[str, Union[list, dict[str, list]]]:
     rt_out = retina_layer(image)
     v1_out = v1_layer(rt_out)
     v2_out = v2_layer(v1_out)
-    v3_out = v3_layer(v2_out)
-    it_out = it_layer(v3_out)
+    v4_out = v4_layer(v2_out)
+    it_out = it_layer(v4_out)
 
     return {
         'retina': rt_out.tolist(),
-        'activations': _list_convert(v1_out | v2_out | v3_out),
+        'activations': _list_convert(v1_out | v2_out | v4_out),
         'it': it_out
     }
 

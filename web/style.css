@@ -121,7 +121,7 @@ header a:focus-visible {
 .activations-stack,
 .v1-row,
 .v2-grid,
-.v3-grid,
+.v4-grid,
 .v1-row > div,
 .v2-grid > div,
 .digit-cell,
@@ -247,7 +247,7 @@ header a:focus-visible {
 
 .v1-row,
 .v2-grid,
-.v3-grid {
+.v4-grid {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
