@@ -41,25 +41,25 @@ function clear_canvas(canvas)
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
 
-function get_position(e, canvas)
+function get_position(event, canvas)
 {
     const bounds = canvas.getBoundingClientRect();
     
     let client_x;
     let client_y;
 
-    if (e.touches) {
-        client_x = e.touches[0].clientX
-        client_y = e.touches[0].clientY
+    if (event.touches) {
+        client_x = event.touches[0].clientX
+        client_y = event.touches[0].clientY
     }
     else {
-        client_x = e.clientX;
-        client_y = e.clientY;
+        client_x = event.clientX;
+        client_y = event.clientY;
     }
        
     return {
-        x: client_x - bounds.left,
-        y: client_y - bounds.top
+        x: (client_x - bounds.left - canvas.clientLeft) * canvas.width / canvas.clientWidth,
+        y: (client_y - bounds.top - canvas.clientTop) * canvas.height / canvas.clientHeight
     };
 }
 
@@ -237,19 +237,19 @@ addEventListener('load', async () => {
             render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, matches_list);
         });
 
-        retina_canvas.addEventListener('pointerdown', (e) => {
+        retina_canvas.addEventListener('pointerdown', (event) => {
             drawing = true;
-            const { x, y } = get_position(e, retina_canvas);
+            const { x, y } = get_position(event, retina_canvas);
             retina_ctx.beginPath();
             retina_ctx.moveTo(x, y);
         });
 
-        retina_canvas.addEventListener('pointermove', (e) => {
+        retina_canvas.addEventListener('pointermove', (event) => {
             if (!drawing) {
                 return;
             }
             
-            const { x, y } = get_position(e, retina_canvas);
+            const { x, y } = get_position(event, retina_canvas);
             retina_ctx.lineTo(x, y);
             retina_ctx.stroke();
             render_canvas_classification_outputs(brain_module, retina_canvas, overlay_canvas, matches_list);
